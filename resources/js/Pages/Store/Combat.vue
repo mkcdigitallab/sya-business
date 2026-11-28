@@ -64,14 +64,16 @@ function sendWhatsApp() {
         '💰 Prix unitaire : ' + money(unitPrice.value),
         '💵 *TOTAL : ' + money(total.value) + '*',
         '💳 Paiement choisi : ' + paymentMethod.value,
-        '📲 Paiement envoyé au : ' + (props.paymentNumber || 'À confirmer avec le vendeur'),
+        '📲 Destinataire : ' + (props.paymentNumber || 'À communiquer par le vendeur'),
         '━━━━━━━━━━━━━━━━━━',
         '👤 Client : ' + customerName.value.trim(),
         '📞 Téléphone : ' + customerPhone.value.trim(),
         '📍 Ville / quartier : ' + city.value.trim(),
         '🚚 Adresse : ' + address.value.trim(),
         '',
-        'Je viens d’effectuer le paiement. Je joins la preuve de paiement à ce message.',
+        hasPaymentNumber.value
+            ? 'Je viens d’effectuer le paiement. Je joins la preuve de paiement à ce message.'
+            : 'Je souhaite commander. Merci de me communiquer les coordonnées pour effectuer le paiement.',
         'Merci de confirmer ma commande.',
     ];
     const url = 'https://wa.me/' + shopPhone.value + '?text=' + encodeURIComponent(lines.join('\n'));
@@ -278,7 +280,7 @@ function copyPaymentNumber() {
             <div class="flex items-start justify-between gap-4">
                 <div>
                     <span class="eyebrow">Dernière étape</span>
-                    <h2 id="payment-title" class="mt-2 font-display text-2xl font-black">Effectue ton paiement</h2>
+                    <h2 id="payment-title" class="mt-2 font-display text-2xl font-black">{{ hasPaymentNumber ? 'Effectue ton paiement' : 'Finalise ta commande' }}</h2>
                 </div>
                 <button type="button" class="grid h-10 w-10 place-items-center rounded-full bg-paper2" aria-label="Fermer" @click="paymentOpen = false"><Icon name="x" :size="19" /></button>
             </div>
@@ -288,14 +290,14 @@ function copyPaymentNumber() {
                 <p class="mt-2 text-sm text-white/60">{{ paymentMethod }} · {{ quantity }} T-shirt{{ quantity > 1 ? 's' : '' }}</p>
             </div>
             <div class="mt-5 rounded-2xl border border-line p-4">
-                <p class="text-sm font-semibold">Envoie le montant par {{ paymentMethod }} au numéro :</p>
+                <p class="text-sm font-semibold">{{ hasPaymentNumber ? 'Envoie le montant par ' + paymentMethod + ' au numéro :' : 'Le paiement en ligne doit encore être configuré :' }}</p>
                 <strong class="mt-2 block text-2xl font-black tracking-wide">{{ formattedPaymentNumber }}</strong>
                 <button v-if="hasPaymentNumber" type="button" class="mt-3 inline-flex items-center gap-2 text-sm font-extrabold text-gold-700" @click="copyPaymentNumber"><Icon name="copy" :size="16" /> Copier le numéro</button>
                 <p v-else class="mt-3 rounded-lg bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">Le numéro de paiement n’est pas encore configuré. La boutique doit le renseigner avant d’encaisser des commandes en ligne.</p>
             </div>
             <div class="mt-5 space-y-3">
                 <p class="text-xs leading-relaxed text-muted">Une fois le transfert effectué, appuie ci-dessous. WhatsApp s’ouvrira avec ton nom, ton T-shirt, le montant et l’adresse de livraison. Joins la capture du paiement.</p>
-                <button type="button" class="btn-dark btn-block min-h-14" @click="sendWhatsApp"><Icon name="message-circle" :size="18" /> J’ai payé — confirmer sur WhatsApp</button>
+                <button type="button" class="btn-dark btn-block min-h-14" @click="sendWhatsApp"><Icon name="message-circle" :size="18" /> {{ hasPaymentNumber ? 'J’ai payé — confirmer sur WhatsApp' : 'Demander les coordonnées sur WhatsApp' }}</button>
                 <button type="button" class="w-full py-2 text-sm font-semibold text-muted" @click="paymentOpen = false">Retour à ma commande</button>
             </div>
         </div>
