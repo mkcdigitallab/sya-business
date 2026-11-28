@@ -2,16 +2,27 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Store;
+use App\Models\Product;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 /*
-|--------------------------------------------------------------------------
+|-------------------------------------------------------------------------- 
 | Boutique (visiteurs, sans compte)
-|--------------------------------------------------------------------------
-| Plan du site : accueil → boutique (par famille) → fiche produit / configurateur → panier → commande
-| → suivi. À côté : devis, contact, informations.
+|-------------------------------------------------------------------------- 
 */
 Route::get('/', Store\HomeController::class)->name('home');
+
+/* Page de campagne dédiée aux T-shirts de supporters. */
+Route::get('/combat', function () {
+    $product = Product::active()->where('slug', 't-shirt-personnalise')->firstOrFail();
+
+    return Inertia::render('Store/Combat', [
+        'product' => $product->toStorefront(),
+        'paymentNumber' => config('siya.payment_number'),
+    ]);
+})->name('campaign.combat');
+
 Route::get('/boutique', [Store\ShopController::class, 'index'])->name('shop');
 Route::get('/produit/{product}', [Store\ProductController::class, 'show'])->name('products.show');
 
@@ -38,9 +49,9 @@ Route::post('/contact', [Store\InquiryController::class, 'store'])->defaults('ty
 Route::get('/informations', [Store\PageController::class, 'info'])->name('info');
 
 /*
-|--------------------------------------------------------------------------
+|---------------------------------------------------------------------------
 | Administration : /admin
-|--------------------------------------------------------------------------
+|---------------------------------------------------------------------------
 */
 Route::prefix('admin')->group(function () {
     Route::get('/connexion', [Admin\AuthController::class, 'show'])->name('admin.login');
